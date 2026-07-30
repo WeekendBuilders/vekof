@@ -67,7 +67,9 @@
   * {
     border-color: var(--color-border);
   }
-  html, body {
+
+  html,
+  body {
     background: #000000;
     color: #ffffff;
     font-family: var(--font-sans);
@@ -75,94 +77,336 @@
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
   ::selection {
     background: #ffffff;
     color: #000000;
   }
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: #000; }
-  ::-webkit-scrollbar-thumb { background: #222; border-radius: 8px; }
-  ::-webkit-scrollbar-thumb:hover { background: #333; }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #000;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #222;
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #333;
+  }
 }
 
 @layer utilities {
-  .text-secondary { color: #a1a1aa; }
-  .text-muted { color: #6b7280; }
-  .bg-surface { background: #0a0a0a; }
-  .bg-elevated { background: #111111; }
-  .bg-hover { background: #171717; }
+  .text-secondary {
+    color: #a1a1aa;
+  }
+
+  .text-muted {
+    color: #6b7280;
+  }
+
+  .bg-surface {
+    background: #0a0a0a;
+  }
+
+  .bg-elevated {
+    background: #111111;
+  }
+
+  .bg-hover {
+    background: #171717;
+  }
 
   .grid-bg {
     background-image:
-      linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+      linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
     background-size: 56px 56px;
   }
+
   .grid-bg-fade {
     mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
     -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
   }
+
   .glass {
     background: rgba(10, 10, 10, 0.6);
     backdrop-filter: blur(16px) saturate(160%);
-    border: 1px solid rgba(255,255,255,0.06);
+    border: 1px solid rgba(255, 255, 255, 0.06);
   }
+
   .glass-strong {
     background: rgba(17, 17, 17, 0.72);
     backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
+
   .text-gradient {
     background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
+
   .ring-glow {
     box-shadow:
-      0 0 0 1px rgba(255,255,255,0.06),
-      0 20px 60px -20px rgba(255,255,255,0.08);
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 20px 60px -20px rgba(255, 255, 255, 0.08);
   }
-  .divider-x {
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+
+.divider-x {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
   }
+}
+
+/* Compact curved search control used in the navigation. */
+.curved-input {
+  width: 225px;
+}
+
+.curved-input__surface {
+  position: relative;
+  display: flex;
+  height: 42px;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #2c2c2c;
+  border-radius: 50% 50% 18px 18px / 18% 18% 18px 18px;
+  background: #0a0a0a;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.3);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.curved-input__surface::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.035);
+  content: "";
+  pointer-events: none;
+}
+
+.curved-input__surface:focus-within {
+  border-color: #555;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08), 0 5px 14px rgba(0, 0, 0, 0.3);
+}
+
+.curved-input__icon {
+  z-index: 1;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-left: 13px;
+  color: #71717a;
+}
+
+.curved-input__field {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 0 8px;
+  color: #f5f5f5;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.curved-input__field::-webkit-search-cancel-button {
+  display: none;
+}
+
+.curved-input__field::placeholder {
+  color: #71717a;
+}
+
+.curved-input__button {
+  z-index: 1;
+  height: calc(100% - 8px);
+  margin-right: 4px;
+  border: 0;
+  border-radius: 14px 14px 13px 13px / 45% 45% 35% 35%;
+  background: #fff;
+  padding: 0 10px;
+  color: #000;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.curved-input__button:hover {
+  transform: scale(1.03);
+  background: #e4e4e7;
 }
 
 @keyframes float-slow {
-  0%, 100% { transform: translateY(0px); opacity: 0.5; }
-  50% { transform: translateY(-14px); opacity: 1; }
+
+  0%,
+  100% {
+    transform: translateY(0px);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: translateY(-14px);
+    opacity: 1;
+  }
 }
+
 @keyframes pulse-soft {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.9; }
+
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
 }
+
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
 }
-.animate-float-slow { animation: float-slow 6s ease-in-out infinite; }
-.animate-pulse-soft { animation: pulse-soft 3s ease-in-out infinite; }
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 3s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #0a0a0a 25%, #1a1a1a 50%, #0a0a0a 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.card-glow {
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+
+.card-glow:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 40px -12px rgba(255, 255, 255, 0.1);
+}
+
+.avatar-stack {
+  display: flex;
+}
+
+.avatar-stack>* {
+  margin-left: -8px;
+  border: 2px solid #0a0a0a;
+  border-radius: 9999px;
+}
+
+.avatar-stack>*:first-child {
+  margin-left: 0;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out both;
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out both;
+}
 
 /* Leaflet map skin — monochrome */
-.leaflet-container { background: #000; font-family: inherit; }
-.devmet-pin { position: relative; width: 18px; height: 18px; display: grid; place-items: center; }
+.leaflet-container {
+  background: #000;
+  font-family: inherit;
+}
+
+.devmet-pin {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+}
+
 .devmet-pin span {
-  width: 9px; height: 9px; border-radius: 9999px; background: #fff;
-  box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 0 12px rgba(255,255,255,0.5);
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15), 0 0 12px rgba(255, 255, 255, 0.5);
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
-.devmet-pin:hover span { transform: scale(1.35); }
+
+.devmet-pin:hover span {
+  transform: scale(1.35);
+}
+
 .devmet-pin.is-active span {
   transform: scale(1.6);
-  box-shadow: 0 0 0 5px rgba(255,255,255,0.22), 0 0 22px rgba(255,255,255,0.75);
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.22), 0 0 22px rgba(255, 255, 255, 0.75);
 }
+
 .leaflet-tooltip {
-  background: rgba(10,10,10,0.92); border: 1px solid #222; color: #fff;
-  border-radius: 10px; padding: 8px 10px; font-size: 12px; box-shadow: none;
+  background: rgba(10, 10, 10, 0.92);
+  border: 1px solid #222;
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  box-shadow: none;
   backdrop-filter: blur(8px);
 }
-.leaflet-tooltip-top:before { border-top-color: #222; }
-.leaflet-bar a, .leaflet-bar a:hover {
-  background: #0a0a0a; color: #fff; border-color: #222;
+
+.leaflet-tooltip-top:before {
+  border-top-color: #222;
 }
-.leaflet-bar { border: 1px solid #222; border-radius: 10px; overflow: hidden; }
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background: #0a0a0a;
+  color: #fff;
+  border-color: #222;
+}
+
+.leaflet-bar {
+  border: 1px solid #222;
+  border-radius: 10px;
+  overflow: hidden;
+}

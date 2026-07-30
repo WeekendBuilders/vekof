@@ -31,11 +31,10 @@ export function HostPage() {
             <div key={s} className="flex flex-1 items-center gap-2">
               <button
                 onClick={() => setStep(i)}
-                className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs transition-colors ${
-                  i <= step
+                className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs transition-colors ${i <= step
                     ? "border-white bg-white text-black"
                     : "border-[#222] bg-black text-muted"
-                }`}
+                  }`}
               >
                 {i < step ? <Check className="h-3.5 w-3.5" /> : i + 1}
               </button>

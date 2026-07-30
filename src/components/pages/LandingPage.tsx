@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import {
   ArrowRight,
   MapPin,
@@ -12,13 +14,33 @@ import {
   Globe2,
   Radio,
   Bookmark,
+  Flame,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
 } from "lucide-react";
 import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { HeroBackground } from "@/components/site/HeroBackground";
-import { events, formatDate, type DevEvent } from "@/lib/events";
+import { EventCard } from "@/components/site/EventCard";
+import {
+  featuredEvents,
+  trendingEvents,
+  upcomingEvents,
+  categorySummary,
+  formatDate,
+  type DevEvent,
+} from "@/lib/events";
+import {
+  categoryIcons,
+  categoryColors,
+  defaultCategoryColor,
+} from "@/lib/constants";
 
-const featured = events.slice(0, 6);
+const featured = featuredEvents(6);
+const trending = trendingEvents(8);
+const upcoming = upcomingEvents(6);
+const categoryList = categorySummary();
 
 const communities = [
   { name: "AI Developers", members: "12.4k", events: 34 },
@@ -106,7 +128,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* FEATURED */}
+      {/* FEATURED EVENTS */}
       <section className="mx-auto max-w-6xl px-6 pt-24">
         <SectionHeader
           eyebrow="Featured"
@@ -114,8 +136,50 @@ export function LandingPage() {
           subtitle="Curated meetups from the DevMet community, updated in real time."
         />
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {featured.map((e) => (
-            <EventCard key={e.slug} e={e} />
+          {featured.map((e, i) => (
+            <EventCard key={e.slug} event={e} index={i} />
+          ))}
+        </div>
+      </section>
+
+      {/* TRENDING EVENTS — Carousel */}
+      <section className="mx-auto mt-32 max-w-6xl px-6">
+        <SectionHeader
+          eyebrow="Trending"
+          title="Filling up fast"
+          subtitle="The hottest events right now, sorted by fill rate."
+          icon={<Flame className="h-3.5 w-3.5 text-orange-400" />}
+          href="/explore?sort=popular"
+        />
+        <TrendingCarousel events={trending} />
+      </section>
+
+      {/* UPCOMING EVENTS — Staggered grid */}
+      <section className="mx-auto mt-32 max-w-6xl px-6">
+        <SectionHeader
+          eyebrow="Upcoming"
+          title="Coming up next"
+          subtitle="Don't miss out — the next wave of developer meetups is here."
+          href="/explore?sort=date"
+        />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          {upcoming.map((e, i) => (
+            <EventCard key={e.slug} event={e} variant="horizontal" index={i} />
+          ))}
+        </div>
+      </section>
+
+      {/* CATEGORY BROWSER */}
+      <section className="mx-auto mt-32 max-w-6xl px-6">
+        <SectionHeader
+          eyebrow="Categories"
+          title="Browse by topic"
+          subtitle="Explore events in the technologies and communities you care about."
+          href="/explore"
+        />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {categoryList.map((cat, i) => (
+            <CategoryCard key={cat.name} category={cat} index={i} />
           ))}
         </div>
       </section>
@@ -259,19 +323,28 @@ export function LandingPage() {
   );
 }
 
+/* ====================================================================
+   Sub-components
+   ==================================================================== */
+
 function SectionHeader({
   eyebrow,
   title,
   subtitle,
+  icon,
+  href = "/explore",
 }: {
   eyebrow: string;
   title: string;
   subtitle: string;
+  icon?: React.ReactNode;
+  href?: string;
 }) {
   return (
     <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
       <div>
-        <div className="text-xs font-medium uppercase tracking-widest text-muted">
+        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-muted">
+          {icon}
           {eyebrow}
         </div>
         <h2 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
@@ -279,65 +352,110 @@ function SectionHeader({
         </h2>
         <p className="mt-2 max-w-lg text-sm text-secondary">{subtitle}</p>
       </div>
-      <Link href="/explore" className="text-sm text-secondary hover:text-white">
+      <Link href={href} className="text-sm text-secondary hover:text-white">
         View all →
       </Link>
     </div>
   );
 }
 
-function EventCard({ e }: { e: DevEvent }) {
-  const pct = Math.round((e.attendees / e.cap) * 100);
+function TrendingCarousel({ events }: { events: DevEvent[] }) {
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "start",
+    slidesToScroll: 1,
+    containScroll: "trimSnaps",
+    dragFree: true,
+  });
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setCanPrev(emblaApi.canScrollPrev());
+    setCanNext(emblaApi.canScrollNext());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
+  }, [emblaApi, onSelect]);
+
+  return (
+    <div className="relative mt-10">
+      {/* Nav buttons */}
+      <div className="absolute -top-14 right-0 flex gap-2 md:-top-12">
+        <button
+          onClick={() => emblaApi?.scrollPrev()}
+          disabled={!canPrev}
+          className="grid h-8 w-8 place-items-center rounded-lg border border-[#222] bg-[#0a0a0a] text-secondary transition-colors hover:bg-hover hover:text-white disabled:opacity-30"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <button
+          onClick={() => emblaApi?.scrollNext()}
+          disabled={!canNext}
+          className="grid h-8 w-8 place-items-center rounded-lg border border-[#222] bg-[#0a0a0a] text-secondary transition-colors hover:bg-hover hover:text-white disabled:opacity-30"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="overflow-hidden" ref={emblaRef}>
+        <div className="flex gap-4">
+          {events.map((e, i) => (
+            <div
+              key={e.slug}
+              className="min-w-0 flex-none"
+              style={{ width: "min(340px, 85vw)" }}
+            >
+              <EventCard event={e} index={i} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CategoryCard({
+  category,
+  index,
+}: {
+  category: { name: string; count: number };
+  index: number;
+}) {
+  const colors =
+    categoryColors[category.name] ?? defaultCategoryColor;
+  const Icon = categoryIcons[category.name] ?? Sparkles;
+
   return (
     <Link
-      href={`/events/${e.slug}`}
-      className="group block cursor-pointer rounded-2xl border border-[#222] bg-[#0a0a0a] p-5 transition-all hover:-translate-y-0.5 hover:border-[#333] hover:bg-elevated"
+      href={`/explore?cat=${encodeURIComponent(category.name)}`}
+      className="group relative overflow-hidden rounded-2xl border border-[#222] bg-[#0a0a0a] p-6 transition-all hover:-translate-y-0.5 hover:border-[#333] card-glow animate-fade-in"
+      style={{ animationDelay: `${index * 80}ms` }}
     >
-      <div className="flex items-center gap-3">
-        <div className="grid h-8 w-8 place-items-center rounded-full border border-[#222] bg-black text-xs">
-          {e.host
-            .split(" ")
-            .map((s) => s[0])
-            .join("")}
+      {/* Gradient accent */}
+      <div
+        className="absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-20 blur-3xl transition-opacity group-hover:opacity-40"
+        style={{
+          background: `radial-gradient(circle, ${colors.from}, transparent)`,
+        }}
+      />
+      <div className="relative">
+        <div
+          className="grid h-10 w-10 place-items-center rounded-xl"
+          style={{ background: colors.accent }}
+        >
+          <Icon className="h-5 w-5" style={{ color: colors.from }} />
         </div>
-        <div className="text-xs text-secondary">
-          {e.host} <span className="text-muted">· {e.org}</span>
-        </div>
-      </div>
-      <div className="mt-4 text-[15px] font-medium leading-snug">{e.title}</div>
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-        <div className="flex items-center gap-1">
-          <Calendar className="h-3 w-3" /> {formatDate(e.date)}
-        </div>
-        <div>·</div>
-        <div>{e.time}</div>
-        <div>·</div>
-        <div className="flex items-center gap-1">
-          <MapPin className="h-3 w-3" /> {e.city}
-        </div>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {e.tags.map((t) => (
-          <span
-            key={t}
-            className="rounded-md border border-[#222] bg-black px-2 py-0.5 text-[11px] text-secondary"
-          >
-            {t}
+        <div className="mt-4 text-base font-medium">{category.name}</div>
+        <div className="mt-1 flex items-center justify-between text-sm text-muted">
+          <span>
+            {category.count} event{category.count === 1 ? "" : "s"}
           </span>
-        ))}
-      </div>
-      <div className="mt-5 border-t border-[#222] pt-3">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-secondary">
-            {e.attendees}/{e.cap} attending
-          </span>
-          <span className="text-muted">{100 - pct}% seats left</span>
-        </div>
-        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#171717]">
-          <div
-            className="h-full bg-white/80"
-            style={{ width: `${pct}%` }}
-          />
+          <ArrowUpRight className="h-4 w-4 text-secondary opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
       </div>
     </Link>
