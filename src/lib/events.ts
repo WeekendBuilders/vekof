@@ -104,3 +104,97 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
   const x = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(x));
 }
+
+/** Featured events — hand-picked first 6. */
+export function featuredEvents(count = 6): DevEvent[] {
+  return events.slice(0, count);
+}
+
+/** Trending events — sorted by fill rate (attendees/cap). */
+export function trendingEvents(count = 8): DevEvent[] {
+  return [...events]
+    .sort((a, b) => b.attendees / b.cap - a.attendees / a.cap)
+    .slice(0, count);
+}
+
+/** Upcoming events — sorted by soonest date. */
+export function upcomingEvents(count = 6): DevEvent[] {
+  return [...events].sort((a, b) => a.date.localeCompare(b.date)).slice(0, count);
+}
+
+/** Events grouped by category. */
+export function eventsByCategory(): Record<string, DevEvent[]> {
+  const grouped: Record<string, DevEvent[]> = {};
+  for (const e of events) {
+    if (!grouped[e.category]) grouped[e.category] = [];
+    grouped[e.category].push(e);
+  }
+  return grouped;
+}
+
+/** Category summary for the category browser. */
+export function categorySummary(): { name: string; count: number }[] {
+  const grouped = eventsByCategory();
+  return Object.entries(grouped)
+    .map(([name, evts]) => ({ name, count: evts.length }))
+    .sort((a, b) => b.count - a.count);
+}
+
+/** Deterministic analytics for dashboard (seeded by slug). */
+export function analyticsFor(event: DevEvent) {
+  const seed = event.slug.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const mulberry32 = (s: number) => {
+    let t = (s + 0x6d2b79f5) | 0;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const views = Math.floor(mulberry32(seed) * 2000) + 200;
+  const bookmarks = Math.floor(mulberry32(seed + 1) * views * 0.3) + 10;
+  const checkIns = Math.floor(event.attendees * (0.6 + mulberry32(seed + 2) * 0.35));
+  // generate 7 days of view data
+  const viewsOverTime = Array.from({ length: 7 }, (_, i) => ({
+    day: `Day ${i + 1}`,
+    views: Math.floor(mulberry32(seed + i + 10) * (views / 4)) + 20,
+  }));
+  return { views, bookmarks, checkIns, viewsOverTime };
+}
+
+/** Search index for autocomplete suggestions. */
+export function searchSuggestions(query: string, limit = 8): { type: string; value: string; slug?: string }[] {
+  const q = query.trim().toLowerCase();
+  if (!q || q.length < 2) return [];
+  const results: { type: string; value: string; slug?: string }[] = [];
+  const seen = new Set<string>();
+
+  // Match event titles
+  for (const e of events) {
+    if (e.title.toLowerCase().includes(q) && !seen.has(e.title)) {
+      results.push({ type: "event", value: e.title, slug: e.slug });
+      seen.add(e.title);
+    }
+  }
+  // Match hosts
+  for (const e of events) {
+    if (e.host.toLowerCase().includes(q) && !seen.has(e.host)) {
+      results.push({ type: "host", value: e.host });
+      seen.add(e.host);
+    }
+  }
+  // Match cities
+  for (const c of cities) {
+    if (c.toLowerCase().includes(q) && !seen.has(c)) {
+      results.push({ type: "city", value: c });
+      seen.add(c);
+    }
+  }
+  // Match tags
+  const allTags = Array.from(new Set(events.flatMap((e) => e.tags)));
+  for (const t of allTags) {
+    if (t.toLowerCase().includes(q) && !seen.has(t)) {
+      results.push({ type: "tag", value: t });
+      seen.add(t);
+    }
+  }
+  return results.slice(0, limit);
+}

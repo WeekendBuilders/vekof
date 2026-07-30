@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Command } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 
 const links = [
   { href: "/explore", label: "Explore" },
   { href: "/map", label: "Map" },
   { href: "/communities", label: "Communities" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/host", label: "Host Event" },
   { href: "/pricing", label: "Pricing" },
 ];
 
 export function Nav() {
   const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <header className="sticky top-0 z-50">
@@ -29,19 +30,14 @@ export function Nav() {
             <Link
               key={l.href}
               href={l.href}
-              className={`rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-hover hover:text-white ${
-                pathname === l.href ? "text-white bg-hover" : "text-secondary"
-              }`}
+              className={`rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-hover hover:text-white ${pathname === l.href ? "text-white bg-hover" : "text-secondary"
+                }`}
             >
               {l.label}
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <button className="hidden items-center gap-1.5 rounded-lg border border-[#222] bg-[#0a0a0a] px-2.5 py-1.5 text-xs text-muted transition-colors hover:bg-hover md:inline-flex">
-            <Command className="h-3 w-3" />
-            <span>K</span>
-          </button>
           <Link
             href="/login"
             className="rounded-lg px-3 py-1.5 text-sm text-secondary hover:text-white"
